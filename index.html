@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buat Kartu Ucapan</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --maroon: #8a1631;
+      --maroon-dark: #680f24;
+      --maroon-soft: #f9eef1;
+      --border-pink: #f0d4dc;
+      --bg-pink: #fff8fa;
+      --text-main: #3d2c31;
+      --text-muted: #9e7e87;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, #fff5f7 0%, #fde8ee 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 14px 50px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-wrapper { width: 100%; max-width: 440px; }
+
+    .main-card {
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 28px 20px;
+      box-shadow: 0 12px 32px rgba(138, 22, 49, 0.08);
+    }
+
+    .header-title {
+      font-family: 'Great Vibes', cursive;
+      color: var(--maroon);
+      font-size: 2.35rem;
+      text-align: center;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .header-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .recipient-banner {
+      display: none;
+      background: linear-gradient(135deg, var(--maroon), var(--maroon-dark));
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 16px;
+      text-align: center;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(138, 22, 49, 0.22);
+    }
+    .recipient-banner.show { display: block; }
+
+    body.recipient-mode .form-area { display: none !important; }
+    body.recipient-mode .result-section { display: block !important; margin-top: 0 !important; }
+
+    .occasion-box {
+      margin-bottom: 22px;
+      background: var(--maroon-soft);
+      padding: 14px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border-pink);
+    }
+    .occasion-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--maroon);
+      margin-bottom: 10px;
+    }
+    .occasion-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tab-btn {
+      border: 1.5px solid var(--border-pink);
+      background: #ffffff;
+      color: var(--maroon);
+      padding: 9px 6px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--maroon);
+      color: #ffffff;
+      border-color: var(--maroon);
+      box-shadow: 0 4px 10px rgba(138, 22, 49, 0.22);
+    }
+    .custom-occasion-wrap { margin-top: 10px; display: none; }
+    .custom-occasion-wrap.show { display: block; }
+
+    fieldset.group-box {
+      border: 1.5px solid var(--border-pink);
+      border-radius: 18px;
+      padding: 16px 14px 14px;
+      margin-bottom: 20px;
+    }
+    fieldset.group-box legend {
+      padding: 0 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--maroon);
+    }
+    .field { margin-bottom: 14px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--maroon);
+      margin-bottom: 7px;
+    }
+    .field input[type="text"],
+    .field input[type="tel"],
+    .field input[type="number"],
+    .field input[type="url"],
+    .field textarea {
+      width: 100%;
+      border: 1.5px solid var(--border-pink);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      color: var(--text-main);
+      background: #fffdfd;
+      outline: none;
+    }
+    .field textarea { min-height: 92px; resize: vertical; }
+    .helper-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+  .file-upload-box {
+      border: 1.5px dashed var(--border-pink);
+      background: var(--bg-pink);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .file-upload-box input[type="file"] { display: none; }
+    .btn-choose-file {
+      background: var(--maroon);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .file-name {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-generate {
+      width: 100%;
+      background: linear-gradient(135deg, var(--maroon), var(--maroon-dark));
+      color: #ffffff;
+      border: none;
+      padding: 15px;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(138, 22, 49, 0.25);
+    }
+    .btn-generate:active { transform: scale(0.98); }
+
+    .result-section { display: none; margin-top: 26px; }
+    .result-section.show { display: block; }
+
+    .share-link-box {
+      display: none;
+      background: #f4f8ff;
+      border: 1.5px solid #cfe0ff;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .share-link-box.show { display: block; }
+    .share-link-box h3 {
+      font-size: 0.9rem;
+      color: #101d5c;
+      margin-bottom: 8px;
+    }
+    .share-link-input {
+      width: 100%;
+      border: 1.5px solid #cfe0ff;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.78rem;
+      color: #333;
+      background: #fff;
+      margin-bottom: 8px;
+    }
+    .share-link-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .btn-copy-link {
+      background: #101d5c;
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-share-wa {
+      background: #25D366;
+      color: #fff;
+      border: none;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .music-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--maroon-soft);
+      border: 1.5px solid var(--border-pink);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      color: var(--maroon);
+      font-weight: 600;
+    }
+    .music-bar.show { display: flex; }
+    .music-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+    .btn-music {
+      background: var(--maroon);
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .slide-card {
+      background: linear-gradient(160deg, #fff9fb 0%, #fdeef2 100%);
+      border: 2px solid var(--border-pink);
+      border-radius: 24px;
+      padding: 24px 18px;
+      min-height: 390px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(138, 22, 49, 0.12);
+    }
+  .slide-badge {
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--maroon);
+      background: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      width: fit-content;
+      margin: 0 auto 14px;
+      border: 1px solid var(--border-pink);
+    }
+
+    .polaroid-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .polaroid {
+      background: #ffffff;
+      padding: 8px 8px 14px;
+      border-radius: 6px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      transform: rotate(-2deg);
+      max-width: 165px;
+      width: 100%;
+    }
+    .polaroid img {
+      width: 100%;
+      height: 145px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      background: #fce8ee;
+    }
+    .polaroid-caption {
+      text-align: center;
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.1rem;
+      color: var(--maroon);
+      margin-top: 8px;
+    }
+
+    .slide-content {
+      text-align: center;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .slide-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2rem;
+      color: var(--maroon);
+      margin-bottom: 8px;
+      line-height: 1.15;
+    }
+    .slide-subtitle {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #b05b71;
+      margin-bottom: 10px;
+    }
+    .typewriter-box {
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--text-main);
+      min-height: 76px;
+      white-space: pre-wrap;
+      font-weight: 500;
+    }
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: var(--maroon);
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 0.75s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .confirm-panel {
+      display: none;
+      text-align: left;
+      background: #ffffff;
+      border: 1.5px solid var(--border-pink);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 6px 0 12px;
+    }
+    .confirm-panel.show { display: block; }
+    .confirm-badge-ok {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #1b7f46;
+      background: #e7f8ee;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .age-quick-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .age-chip {
+      border: 1px solid var(--border-pink);
+      background: var(--maroon-soft);
+      color: var(--maroon);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .slide-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      gap: 10px;
+    }
+    .nav-btn {
+      flex: 1;
+      background: #ffffff;
+      border: 1.5px solid var(--border-pink);
+      color: var(--maroon);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .slide-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: center;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e6c1cc;
+      cursor: pointer;
+    }
+    .dot.active {
+      width: 20px;
+      border-radius: 99px;
+      background: var(--maroon);
+    }
+      /* ===== PANEL SELESAI / BALAS PENERIMA ===== */
+    .finish-panel {
+      display: none;
+      margin-top: 16px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-pink);
+      border-radius: 18px;
+      padding: 16px 14px;
+      box-shadow: 0 8px 20px rgba(138, 22, 49, 0.08);
+      text-align: left;
+    }
+    .finish-panel.show { display: block; }
+
+    .finish-panel h3 {
+      font-size: 0.95rem;
+      color: var(--maroon);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .finish-panel p.finish-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .reply-textarea {
+      width: 100%;
+      border: 1.5px solid var(--border-pink);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      min-height: 70px;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 10px;
+      color: var(--text-main);
+      background: #fffdfd;
+    }
+    .reply-textarea:focus {
+      border-color: var(--maroon);
+      box-shadow: 0 0 0 3px rgba(138, 22, 49, 0.08);
+    }
+
+    .reply-buttons {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .btn-reply-wa {
+      background: #25D366;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-decoration: none;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .btn-status-wa {
+      background: linear-gradient(135deg, #101d5c, #1b2c77);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-decoration: none;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .btn-native-share {
+      background: #ffffff;
+      border: 1.5px solid var(--maroon);
+      color: var(--maroon);
+      padding: 11px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-native-share.show { display: inline-flex; }
+
+    .finish-note {
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .btn-secondary {
+      background: #ffffff;
+      border: 1.5px solid var(--maroon);
+      color: var(--maroon);
+      padding: 11px 10px;
+      border-radius: 13px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-wa {
+      background: #25D366;
+      color: #ffffff;
+      padding: 11px 10px;
+      border-radius: 13px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-wrapper">
+    <div class="main-card">
+      <div class="recipient-banner" id="recipientBanner">
+        💌 Kamu mendapat kartu ucapan spesial! Isi namamu dulu ya ✨
+      </div>
+
+      <!-- ================= FORM PEMBUAT KARTU ================= -->
+      <div class="form-area" id="formArea">
+        <h1 class="header-title">Buat Kartu Ucapan</h1>
+        <p class="header-subtitle">
+          Isi ucapan &amp; harapan → klik Generate → kirim link ke penerima 💝
+        </p>
+
+        <div class="occasion-box">
+          <span class="occasion-label">🎯 Pilih Jenis Ucapan</span>
+          <div class="occasion-tabs">
+            <button type="button" class="tab-btn active" data-type="ultah">🎂 Ulang Tahun</button>
+            <button type="button" class="tab-btn" data-type="tahunbaru">🎆 Tahun Baru</button>
+            <button type="button" class="tab-btn" data-type="custom">✍️ Ucapan Sendiri</button>
+          </div>
+
+          <div class="custom-occasion-wrap" id="customOccasionWrap">
+            <div class="field" style="margin-top: 10px; margin-bottom: 0;">
+              <label for="customOccasionTitle">Tulis Jenis / Judul Ucapanmu</label>
+              <input type="text" id="customOccasionTitle" placeholder="cth: Selamat Wisuda / Happy Anniversary" />
+            </div>
+          </div>
+        </div>
+        <fieldset class="group-box">
+          <legend>💌 Data Ucapan</legend>
+          <div class="field">
+            <label for="ucapanUtama">Ucapan Utama</label>
+            <textarea id="ucapanUtama" placeholder="Tulis ucapan utamamu di sini..."></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset class="group-box">
+          <legend>🌟 Doa &amp; Harapan</legend>
+          <p class="helper-text" style="margin-top:0; margin-bottom:10px; font-style:normal;">
+            Tiap harapan tampil di <strong>slide terpisah</strong> dengan animasi ketikan.
+          </p>
+          <div class="field">
+            <label for="harapan1">Harapan 1</label>
+            <input type="text" id="harapan1" placeholder="cth: Semoga sehat selalu" />
+          </div>
+          <div class="field">
+            <label for="harapan2">Harapan 2</label>
+            <input type="text" id="harapan2" placeholder="cth: Rezeki dilancarkan" />
+          </div>
+          <div class="field">
+            <label for="harapan3">Harapan 3</label>
+            <input type="text" id="harapan3" placeholder="cth: Semua impian tercapai" />
+          </div>
+          <div class="field">
+            <label for="harapan4">Harapan 4</label>
+            <input type="text" id="harapan4" placeholder="cth: Selalu bahagia" />
+          </div>
+        </fieldset>
+
+        <fieldset class="group-box">
+          <legend>📸 Foto</legend>
+          <div class="field">
+            <label>Foto Polaroid (1 foto)</label>
+            <div class="file-upload-box">
+              <label for="fotoInput" class="btn-choose-file">Pilih File</label>
+              <input type="file" id="fotoInput" accept="image/*" />
+              <span class="file-name" id="fileName">Tidak ada file yang dipilih</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="group-box">
+          <legend>🎵 Lagu MP3 (Opsional)</legend>
+          <div class="field">
+            <label>Upload File MP3</label>
+            <div class="file-upload-box">
+              <label for="mp3Input" class="btn-choose-file">Pilih MP3</label>
+              <input type="file" id="mp3Input" accept="audio/mpeg,audio/mp3,audio/*" />
+              <span class="file-name" id="mp3Name">Belum ada lagu dipilih</span>
+            </div>
+            <p class="helper-text">
+              Agar lagu terdengar di perangkat penerima lewat link, disarankan pakai Link MP3 atau file kecil (≤ 700KB).
+            </p>
+          </div>
+          <div class="field">
+            <label for="mp3Url">Atau Tempel Link MP3</label>
+            <input type="url" id="mp3Url" placeholder="https://contoh.com/lagu.mp3" />
+          </div>
+        </fieldset>
+
+        <fieldset class="group-box">
+          <legend>📱 Kontak Kamu (Untuk Dibalas)</legend>
+          <div class="field">
+            <label for="nomorWa">Nomor WhatsApp</label>
+            <input type="tel" id="nomorWa" placeholder="cth: 628123456789" />
+            <p class="helper-text">Awali dengan 62 (tanpa + atau 0). Penerima bisa membalas ke nomor ini.</p>
+          </div>
+        </fieldset>
+
+        <button type="button" class="btn-generate" id="btnGenerate">
+          ✨ Generate Kartu Ucapan &amp; Link
+        </button>
+      </div>
+
+      <!-- ================= HASIL / TAMPILAN KARTU ================= -->
+      <div class="result-section" id="resultSection">
+
+        <!-- Kotak Link (hanya tampil di mode pembuat kartu) -->
+        <div class="share-link-box" id="shareLinkBox">
+          <h3>🔗 Link Siap Dikirim ke Penerima</h3>
+          <input type="text" class="share-link-input" id="shareLinkInput" readonly />
+          <div class="share-link-actions">
+            <button type="button" class="btn-copy-link" id="btnCopyLink">📋 Salin Link</button>
+            <a class="btn-share-wa" id="btnShareLinkWa" target="_blank" rel="noopener">📲 Bagikan ke WA</a>
+          </div>
+          <p class="helper-text" style="margin-top:8px;">
+            Penerima membuka link ini → isi nama → (jika ulang tahun) isi umur → baca kartu → balas / kirim ke status.
+          </p>
+        </div>
+
+        <!-- Kontrol Musik -->
+        <div class="music-bar" id="musicBar">
+          <span class="music-title" id="musicTitle">🎵 Musik siap</span>
+          <button type="button" class="btn-music" id="btnMusicToggle">▶ Putar</button>
+        </div>
+
+        <div class="slide-card" id="slideCard">
+          <div class="slide-badge" id="slideBadge">Slide 1</div>
+
+          <div class="slide-content">
+            <!-- Konfirmasi Nama (muncul hanya saat penerima membuka link) -->
+            <div class="confirm-panel" id="confirmNamePanel">
+              <div class="field" style="margin-bottom: 0;">
+                <label for="slidePenerima">Konfirmasi Nama Penerima <span style="color:#d92626;">*wajib</span></label>
+                <input type="text" id="slidePenerima" placeholder="cth: Sarah" />
+              </div>
+              <span class="confirm-badge-ok">✓ Wajib diisi untuk lanjut</span>
+            </div>
+
+            <!-- Konfirmasi Umur (muncul hanya saat penerima & jenis Ulang Tahun) -->
+            <div class="confirm-panel" id="confirmAgePanel">
+              <div class="field" style="margin-bottom: 0;">
+                <label for="slideUmur">Konfirmasi Umur (Ulang Tahun ke-) <span style="color:#d92626;">*wajib</span></label>
+                <input type="number" id="slideUmur" min="1" max="150" placeholder="cth: 20" />
+                <div class="age-quick-row">
+                  <button type="button" class="age-chip" data-age="17">17</button>
+                  <button type="button" class="age-chip" data-age="18">18</button>
+                  <button type="button" class="age-chip" data-age="20">20</button>
+                  <button type="button" class="age-chip" data-age="25">25</button>
+                </div>
+              </div>
+              <span class="confirm-badge-ok">✓ Wajib diisi untuk lanjut</span>
+            </div>
+
+            <div class="polaroid-wrap" id="polaroidWrap">
+              <div class="polaroid">
+                <img id="polaroidImg" alt="Foto Polaroid" />
+                <div class="polaroid-caption" id="polaroidCaption">Memory</div>
+              </div>
+            </div>
+
+            <div class="slide-subtitle" id="slideSubtitle"></div>
+            <h2 class="slide-title" id="slideTitle"></h2>
+            <div class="typewriter-box" id="typewriterBox"></div>
+          </div>
+        </div>
+
+        <div class="slide-controls">
+          <button type="button" class="nav-btn" id="btnPrev">◀ Sebelumnya</button>
+          <div class="slide-dots" id="slideDots"></div>
+          <button type="button" class="nav-btn" id="btnNext">Selanjutnya ▶</button>
+        </div>
+           <!-- ===== PANEL BALASAN & STATUS UNTUK PENERIMA ===== -->
+        <div class="finish-panel" id="finishPanel">
+          <h3>🎉 Selesai Membaca! Balas Pengirim atau Kirim ke Status</h3>
+          <p class="finish-sub" id="finishSubText">
+            Tulis pesan balasanmu, lalu kirim lewat WhatsApp atau bagikan ke Status.
+          </p>
+
+          <textarea
+            class="reply-textarea"
+            id="replyMessageInput"
+            placeholder="Tulis balasanmu di sini..."
+          ></textarea>
+
+          <div class="reply-buttons">
+            <a class="btn-reply-wa" id="btnReplySenderWa" target="_blank" rel="noopener">
+              💬 Balas Pengirim via WA
+            </a>
+
+            <a class="btn-status-wa" id="btnShareStatusWa" target="_blank" rel="noopener">
+              📲 Kirim / Bagikan ke Status WA
+            </a>
+
+            <button type="button" class="btn-native-share" id="btnNativeShare">
+              📤 Bagikan Langsung (HP)
+            </button>
+          </div>
+
+          <p class="finish-note">
+            Tips Status WA: gunakan tombol <strong>⬇️ Simpan Slide</strong> di bawah untuk menyimpan gambar slide ini, lalu unggah ke Status WhatsApp. Atau pakai tombol bagikan untuk mengirim teks/tautan ke Status &amp; kontak.
+          </p>
+        </div>
+
+        <div class="action-row">
+          <button type="button" class="btn-secondary" id="btnDownload">⬇️ Simpan Slide</button>
+          <a class="btn-wa" id="btnWaShare" target="_blank" rel="noopener">💬 Balas via WA</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgmAudio" loop preload="auto"></audio>
+
+  <script>
+    const state = {
+      occasionType: 'ultah',
+      isRecipientMode: false,
+      slides: [],
+      currentSlide: 0,
+      photoDataUrl: '',
+      penerima: '',
+      umur: '',
+      senderWa: '',
+      shareUrl: '',
+      audioUrl: '',
+      audioName: '',
+      audioDataUrl: '',
+      typingTimer: null
+    };
+
+    // Form elems
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const customOccasionWrap = document.getElementById('customOccasionWrap');
+    const customOccasionTitle = document.getElementById('customOccasionTitle');
+    const ucapanUtamaInput = document.getElementById('ucapanUtama');
+    const nomorWaInput = document.getElementById('nomorWa');
+    const harapanInputs = [
+      document.getElementById('harapan1'),
+      document.getElementById('harapan2'),
+      document.getElementById('harapan3'),
+      document.getElementById('harapan4')
+    ];
+    const fotoInput = document.getElementById('fotoInput');
+    const fileNameSpan = document.getElementById('fileName');
+    const mp3Input = document.getElementById('mp3Input');
+    const mp3Name = document.getElementById('mp3Name');
+    const mp3UrlInput = document.getElementById('mp3Url');
+
+    // Result elems
+    const recipientBanner = document.getElementById('recipientBanner');
+    const btnGenerate = document.getElementById('btnGenerate');
+    const resultSection = document.getElementById('resultSection');
+    const shareLinkBox = document.getElementById('shareLinkBox');
+    const shareLinkInput = document.getElementById('shareLinkInput');
+    const btnCopyLink = document.getElementById('btnCopyLink');
+    const btnShareLinkWa = document.getElementById('btnShareLinkWa');
+
+    const slideCard = document.getElementById('slideCard');
+    const slideBadge = document.getElementById('slideBadge');
+    const confirmNamePanel = document.getElementById('confirmNamePanel');
+    const confirmAgePanel = document.getElementById('confirmAgePanel');
+    const slidePenerimaInput = document.getElementById('slidePenerima');
+    const slideUmurInput = document.getElementById('slideUmur');
+    const ageChips = document.querySelectorAll('.age-chip');
+    const polaroidWrap = document.getElementById('polaroidWrap');
+    const polaroidImg = document.getElementById('polaroidImg');
+    const polaroidCaption = document.getElementById('polaroidCaption');
+    const slideSubtitle = document.getElementById('slideSubtitle');
+    const slideTitle = document.getElementById('slideTitle');
+    const typewriterBox = document.getElementById('typewriterBox');
+
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const slideDots = document.getElementById('slideDots');
+    const btnDownload = document.getElementById('btnDownload');
+    const btnWaShare = document.getElementById('btnWaShare');
+
+    const finishPanel = document.getElementById('finishPanel');
+    const finishSubText = document.getElementById('finishSubText');
+    const replyMessageInput = document.getElementById('replyMessageInput');
+    const btnReplySenderWa = document.getElementById('btnReplySenderWa');
+    const btnShareStatusWa = document.getElementById('btnShareStatusWa');
+    const btnNativeShare = document.getElementById('btnNativeShare');
+
+    const musicBar = document.getElementById('musicBar');
+    const musicTitle = document.getElementById('musicTitle');
+    const btnMusicToggle = document.getElementById('btnMusicToggle');
+    const bgmAudio = document.getElementById('bgmAudio');
+  const templates = {
+      ultah: {
+        ucapanPlaceholder: 'cth: Selamat bertambah usia! Semoga di tahun yang baru ini...',
+        ucapanDefault: 'Selamat ulang tahun! Semoga di usia yang baru ini semua hal baik datang menghampirimu.',
+        harapanPlaceholders: ['cth: Panjang umur & sehat selalu', 'cth: Rezeki dilancarkan', 'cth: Semua impian tercapai', 'cth: Selalu bahagia & dikelilingi orang baik'],
+        defaultHarapan: ['Semoga sehat selalu dan panjang umur', 'Rezeki dilancarkan setiap langkahnya', 'Semua impian dan cita-cita tercapai', 'Selalu bahagia bersama orang tersayang']
+      },
+      tahunbaru: {
+        ucapanPlaceholder: 'cth: Di tahun yang baru ini, semoga...',
+        ucapanDefault: 'Selamat Tahun Baru! Mari sambut lembaran baru dengan penuh harapan dan kebahagiaan.',
+        harapanPlaceholders: ['cth: Tahun penuh keberuntungan', 'cth: Kesehatan & kedamaian', 'cth: Karier makin bersinar', 'cth: Momen indah bersama keluarga'],
+        defaultHarapan: ['Semoga tahun baru penuh keberuntungan', 'Diberikan kesehatan dan ketenangan hati', 'Karier dan usaha semakin bersinar', 'Semakin banyak momen indah bersama keluarga']
+      },
+      custom: {
+        ucapanPlaceholder: 'Tulis ucapan spesialmu di sini...',
+        ucapanDefault: 'Terima kasih atas segala kenangan indah dan kebersamaan yang telah dilalui.',
+        harapanPlaceholders: ['cth: Semoga sukses selalu', 'cth: Bahagia selalu', 'cth: Lancar segala urusan', 'cth: Tetap jadi pribadi hebat'],
+        defaultHarapan: ['Semoga sukses selalu di setiap langkah', 'Selalu dikelilingi kebahagiaan', 'Segala urusan dilancarkan', 'Tetap menjadi pribadi yang hebat dan menginspirasi']
+      }
+    };
+
+    function applyTemplateUI(type) {
+      state.occasionType = type;
+      const tpl = templates[type];
+      tabButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.type === type));
+      customOccasionWrap.classList.toggle('show', type === 'custom');
+      ucapanUtamaInput.placeholder = tpl.ucapanPlaceholder;
+      harapanInputs.forEach((input, idx) => {
+        input.placeholder = tpl.harapanPlaceholders[idx];
+      });
+    }
+
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', () => applyTemplateUI(btn.dataset.type));
+    });
+
+    applyTemplateUI('ultah');
+
+    // Upload foto
+    fotoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) {
+        fileNameSpan.textContent = 'Tidak ada file yang dipilih';
+        state.photoDataUrl = '';
+        return;
+      }
+      fileNameSpan.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = (ev) => { state.photoDataUrl = ev.target.result; };
+      reader.readAsDataURL(file);
+    });
+
+    // Upload MP3
+    mp3Input.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) {
+        mp3Name.textContent = 'Belum ada lagu dipilih';
+        state.audioUrl = '';
+        state.audioName = '';
+        state.audioDataUrl = '';
+        return;
+      }
+      mp3Name.textContent = file.name;
+      state.audioName = file.name;
+      state.audioUrl = URL.createObjectURL(file);
+
+      if (file.size <= 700 * 1024) {
+        const reader = new FileReader();
+        reader.onload = (ev) => { state.audioDataUrl = ev.target.result; };
+        reader.readAsDataURL(file);
+      } else {
+        state.audioDataUrl = '';
+      }
+    });
+
+    function getPenerima() {
+      return state.penerima.trim() || 'Penerima';
+    }
+    function getUmurText() {
+      return state.umur.trim() ? state.umur.trim() : '...';
+    }
+
+    // ================= BUILD SLIDES =================
+    function buildPreviewSlides() {
+      const tpl = templates[state.occasionType];
+      const ucapanUtama = ucapanUtamaInput.value.trim() || tpl.ucapanDefault;
+      const customTitle = state.occasionType === 'custom'
+        ? (customOccasionTitle.value.trim() || 'Ucapan Spesial')
+        : '';
+
+      const slides = [];
+
+      slides.push({
+        type: 'main',
+        badge: 'Slide Utama',
+        showPhoto: true,
+        subtitle: state.occasionType === 'ultah'
+          ? `🎂 Ulang Tahun`
+          : state.occasionType === 'tahunbaru'
+            ? '🎆 Happy New Year'
+            : '💌 Ucapan Spesial',
+        title: state.occasionType === 'ultah'
+          ? `Selamat Ulang Tahun, ${getPenerima()}!`
+          : state.occasionType === 'tahunbaru'
+            ? `Selamat Tahun Baru, ${getPenerima()}!`
+            : customTitle,
+        getText: () => {
+          if (state.occasionType === 'ultah') {
+            const umurPart = state.umur.trim() ? ` ke-${state.umur.trim()}` : '';
+            return `Selamat ulang tahun${umurPart}, ${getPenerima()}!\n\n${ucapanUtama}`;
+          }
+          return ucapanUtama;
+        }
+      });
+
+      harapanInputs.forEach((input, idx) => {
+        const teks = input.value.trim() || tpl.defaultHarapan[idx];
+        slides.push({
+          type: 'hope',
+          badge: `Doa & Harapan ${idx + 1}`,
+          showPhoto: false,
+          getSubtitle: () => `✨ Harapan ke-${idx + 1} untuk ${getPenerima()}`,
+          title: 'Doa & Harapan',
+          getText: () => teks
+        });
+      });
+
+      return slides;
+    }
+
+    function buildRecipientSlides() {
+      const tpl = templates[state.occasionType];
+      const ucapanUtama = ucapanUtamaInput.value.trim() || tpl.ucapanDefault;
+      const customTitle = state.occasionType === 'custom'
+        ? (customOccasionTitle.value.trim() || 'Ucapan Spesial')
+        : '';
+      const slides = [];
+
+      slides.push({ type: 'confirm-name', badge: 'Konfirmasi Nama' });
+
+      if (state.occasionType === 'ultah') {
+        slides.push({ type: 'confirm-age', badge: 'Konfirmasi Umur' });
+      }
+
+      slides.push({
+        type: 'main',
+        badge: 'Slide Utama',
+        showPhoto: true,
+        subtitle: state.occasionType === 'ultah'
+          ? `🎂 Ulang Tahun ke-${getUmurText()}`
+          : state.occasionType === 'tahunbaru'
+            ? '🎆 Happy New Year'
+            : '💌 Ucapan Spesial',
+        title: state.occasionType === 'ultah'
+          ? `Selamat Ulang Tahun, ${getPenerima()}!`
+          : state.occasionType === 'tahunbaru'
+            ? `Selamat Tahun Baru, ${getPenerima()}!`
+            : customTitle,
+        getText: () => {
+          if (state.occasionType === 'ultah') {
+            return `Selamat ulang tahun ke-${getUmurText()}, ${getPenerima()}!\n\n${ucapanUtama}`;
+          }
+          return ucapanUtama;
+        }
+      });
+
+      harapanInputs.forEach((input, idx) => {
+        const teks = input.value.trim() || tpl.defaultHarapan[idx];
+        slides.push({
+          type: 'hope',
+          badge: `Doa & Harapan ${idx + 1}`,
+          showPhoto: false,
+          getSubtitle: () => `✨ Harapan ke-${idx + 1} untuk ${getPenerima()}`,
+          title: 'Doa & Harapan',
+          getText: () => teks
+        });
+      });
+
+      return slides;
+    }
+
+    // ================= TYPEWRITER =================
+    function runTypewriter(text, container) {
+      if (state.typingTimer) clearTimeout(state.typingTimer);
+      container.innerHTML = '';
+      const textSpan = document.createElement('span');
+      const cursorSpan = document.createElement('span');
+      cursorSpan.className = 'cursor';
+      container.appendChild(textSpan);
+      container.appendChild(cursorSpan);
+
+      let i = 0;
+      const speed = 36;
+      function typeNext() {
+        if (i < text.length) {
+          textSpan.textContent += text.charAt(i);
+          i++;
+          state.typingTimer = setTimeout(typeNext, speed);
+        } else {
+          cursorSpan.style.display = 'none';
+        }
+      }
+      typeNext();
+    }
+
+    // ================= RENDER SLIDE =================
+    function renderSlide(index) {
+      if (!state.slides.length) return;
+      if (index < 0) index = 0;
+      if (index >= state.slides.length) index = state.slides.length - 1;
+
+      state.currentSlide = index;
+      const slide = state.slides[index];
+
+      slideBadge.textContent = `${slide.badge} (${index + 1}/${state.slides.length})`;
+      confirmNamePanel.classList.remove('show');
+      confirmAgePanel.classList.remove('show');
+      polaroidWrap.style.display = 'none';
+      slideTitle.textContent = '';
+      slideSubtitle.textContent = '';
+      finishPanel.classList.remove('show');
+
+      if (slide.type === 'confirm-name') {
+        confirmNamePanel.classList.add('show');
+        slidePenerimaInput.value = state.penerima;
+        slideTitle.textContent = 'Konfirmasi Nama';
+        slideSubtitle.textContent = 'Kartu ini ditujukan untuk siapa? (Wajib diisi)';
+        runTypewriter('Silakan isi nama Penerima di atas, lalu lanjut ke slide berikutnya.', typewriterBox);
+      } else if (slide.type === 'confirm-age') {
+        confirmAgePanel.classList.add('show');
+        slideUmurInput.value = state.umur;
+        slideTitle.textContent = 'Konfirmasi Umur';
+        slideSubtitle.textContent = `Untuk ${getPenerima()} — Ulang tahun ke berapa? (Wajib diisi)`;
+        const umurText = state.umur.trim()
+          ? `Selamat ulang tahun yang ke-${state.umur.trim()}, ${getPenerima()}!`
+          : 'Silakan isi umur di atas untuk melanjutkan ucapan ulang tahun.';
+        runTypewriter(umurText, typewriterBox);
+      } else if (slide.type === 'main') {
+        slideTitle.textContent = slide.title;
+        slideSubtitle.textContent = slide.subtitle;
+        if (slide.showPhoto && state.photoDataUrl) {
+          polaroidWrap.style.display = 'flex';
+          polaroidImg.src = state.photoDataUrl;
+          polaroidCaption.textContent = getPenerima();
+        }
+        runTypewriter(slide.getText(), typewriterBox);
+      } else if (slide.type === 'hope') {
+        slideTitle.textContent = slide.title;
+        slideSubtitle.textContent = slide.getSubtitle();
+        runTypewriter(slide.getText(), typewriterBox);
+      }
+
+      btnPrev.disabled = index === 0;
+      btnNext.disabled = index === state.slides.length - 1;
+      renderDots();
+      updateWaLink();
+      updateFinishPanelVisibility();
+    }
+  function renderDots() {
+      slideDots.innerHTML = '';
+      state.slides.forEach((_, idx) => {
+        const dot = document.createElement('span');
+        dot.className = 'dot' + (idx === state.currentSlide ? ' active' : '');
+        dot.addEventListener('click', () => {
+          const cur = state.slides[state.currentSlide];
+          if (cur?.type === 'confirm-name' && !slidePenerimaInput.value.trim()) {
+            alert('Isi Nama Penerima dulu ya.');
+            return;
+          }
+          if (cur?.type === 'confirm-age' && !slideUmurInput.value.trim()) {
+            alert('Isi Umur dulu ya.');
+            return;
+          }
+          renderSlide(idx);
+        });
+        slideDots.appendChild(dot);
+      });
+    }
+
+    slidePenerimaInput.addEventListener('input', () => {
+      state.penerima = slidePenerimaInput.value;
+    });
+
+    slideUmurInput.addEventListener('input', () => {
+      state.umur = slideUmurInput.value;
+      if (state.slides[state.currentSlide]?.type === 'confirm-age') {
+        const umurText = state.umur.trim()
+          ? `Selamat ulang tahun yang ke-${state.umur.trim()}, ${getPenerima()}!`
+          : 'Silakan isi umur di atas untuk melanjutkan ucapan ulang tahun.';
+        runTypewriter(umurText, typewriterBox);
+      }
+    });
+
+    ageChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const age = chip.dataset.age;
+        state.umur = age;
+        slideUmurInput.value = age;
+        runTypewriter(`Selamat ulang tahun yang ke-${age}, ${getPenerima()}!`, typewriterBox);
+      });
+    });
+
+    btnPrev.addEventListener('click', () => renderSlide(state.currentSlide - 1));
+
+    btnNext.addEventListener('click', () => {
+      const cur = state.slides[state.currentSlide];
+      if (cur?.type === 'confirm-name') {
+        if (!slidePenerimaInput.value.trim()) {
+          alert('Nama Penerima WAJIB diisi terlebih dahulu ya.');
+          slidePenerimaInput.focus();
+          return;
+        }
+        state.penerima = slidePenerimaInput.value.trim();
+        tryPlayMusic();
+      }
+      if (cur?.type === 'confirm-age') {
+        if (!slideUmurInput.value.trim()) {
+          alert('Umur WAJIB diisi terlebih dahulu ya.');
+          slideUmurInput.focus();
+          return;
+        }
+        state.umur = slideUmurInput.value.trim();
+        tryPlayMusic();
+      }
+      renderSlide(state.currentSlide + 1);
+    });
+
+    // ================= PANEL BALASAN & STATUS =================
+    function updateFinishPanelVisibility() {
+      const isLastSlide = state.currentSlide === state.slides.length - 1;
+      if (state.isRecipientMode && isLastSlide) {
+        finishPanel.classList.add('show');
+        finishSubText.textContent = `Terima kasih ${getPenerima()} sudah membaca sampai akhir! Balas ke pengirim atau bagikan ke Status WA.`;
+        if (!replyMessageInput.value.trim()) {
+          let defaultReply = `Terima kasih ya kartu ucapannya! 💌🎉`;
+          if (state.occasionType === 'ultah' && state.umur.trim()) {
+            defaultReply = `Terima kasih ya kartu ucapan Ulang Tahun ke-${state.umur.trim()} nya! 💌🎂`;
+          } else if (state.occasionType === 'tahunbaru') {
+            defaultReply = `Terima kasih ya ucapan Tahun Barunya! 💌🎆`;
+          }
+          replyMessageInput.value = defaultReply;
+        }
+        updateReplyLinks();
+      } else {
+        finishPanel.classList.remove('show');
+      }
+    }
+
+    function updateReplyLinks() {
+      const replyText = replyMessageInput.value.trim() || `Terima kasih kartu ucapannya! 💌`;
+      const senderNumRaw = (state.senderWa || nomorWaInput.value || '').replace(/\D/g, '');
+      const senderNum = senderNumRaw.startsWith('0')
+        ? '62' + senderNumRaw.slice(1)
+        : senderNumRaw;
+
+      // 1) Balas ke pengirim
+      const encodedReply = encodeURIComponent(replyText);
+      if (senderNum) {
+        btnReplySenderWa.href = `https://wa.me/${senderNum}?text=${encodedReply}`;
+        btnReplySenderWa.textContent = '💬 Balas Pengirim via WA';
+      } else {
+        btnReplySenderWa.href = `https://wa.me/?text=${encodedReply}`;
+        btnReplySenderWa.textContent = '💬 Balas via WA (Pilih Kontak)';
+      }
+
+      // 2) Share / Status WA
+      let statusText = `${replyText}`;
+      if (state.shareUrl) {
+        statusText += `\n\nLihat kartunya di sini: ${state.shareUrl}`;
+      }
+      btnShareStatusWa.href = `https://wa.me/?text=${encodeURIComponent(statusText)}`;
+
+      // 3) Native Share (jika didukung HP)
+      if (navigator.share) {
+        btnNativeShare.classList.add('show');
+      } else {
+        btnNativeShare.classList.remove('show');
+      }
+    }
+
+    replyMessageInput.addEventListener('input', updateReplyLinks);
+
+    btnNativeShare.addEventListener('click', async () => {
+      const replyText = replyMessageInput.value.trim() || 'Terima kasih kartu ucapannya! 💌';
+      const shareData = {
+        title: 'Balasan Kartu Ucapan',
+        text: state.shareUrl ? `${replyText}\n\n${state.shareUrl}` : replyText
+      };
+      try {
+        if (navigator.share) {
+          await navigator.share(shareData);
+        }
+      } catch (err) {
+        // dibatalkan user
+      }
+    });
+
+    // ================= MUSIK =================
+    function setupMusic() {
+      const urlInput = mp3UrlInput.value.trim();
+      const source = urlInput || state.audioDataUrl || state.audioUrl;
+
+      if (!source) {
+        musicBar.classList.remove('show');
+        bgmAudio.pause();
+        bgmAudio.removeAttribute('src');
+        return;
+      }
+
+      bgmAudio.src = source;
+      musicTitle.textContent = '🎵 ' + (urlInput ? 'Lagu dari link' : (state.audioName || 'Lagu MP3'));
+      musicBar.classList.add('show');
+      btnMusicToggle.textContent = '▶ Putar';
+      tryPlayMusic();
+    }
+
+    function tryPlayMusic() {
+      if (!bgmAudio.src) return;
+      bgmAudio.play().then(() => {
+        btnMusicToggle.textContent = '⏸ Jeda';
+      }).catch(() => {
+        btnMusicToggle.textContent = '▶ Putar';
+      });
+    }
+
+    btnMusicToggle.addEventListener('click', () => {
+      if (!bgmAudio.src) return;
+      if (bgmAudio.paused) {
+        bgmAudio.play();
+        btnMusicToggle.textContent = '⏸ Jeda';
+      } else {
+        bgmAudio.pause();
+        btnMusicToggle.textContent = '▶ Putar';
+      }
+    });
+  // ================= COMPRESS FOTO & ENCODE LINK =================
+    function compressImageForUrl(dataUrl, maxW = 200, quality = 0.55) {
+      return new Promise((resolve) => {
+        if (!dataUrl) return resolve('');
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxW / img.width);
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => resolve('');
+        img.src = dataUrl;
+      });
+    }
+
+    function toBase64Url(str) {
+      const utf8 = unescape(encodeURIComponent(str));
+      return btoa(utf8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function fromBase64Url(b64url) {
+      let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      return decodeURIComponent(escape(atob(b64)));
+    }
+
+    async function buildShareLink() {
+      const compressedPhoto = await compressImageForUrl(state.photoDataUrl, 200, 0.55);
+      const mp3Url = mp3UrlInput.value.trim();
+      const audioField = mp3Url || state.audioDataUrl || '';
+
+      const payload = {
+        t: state.occasionType,
+        ct: customOccasionTitle.value.trim(),
+        u: ucapanUtamaInput.value.trim(),
+        h: harapanInputs.map(i => i.value.trim()),
+        w: nomorWaInput.value.trim(),
+        p: compressedPhoto,
+        m: audioField
+      };
+
+      const encoded = toBase64Url(JSON.stringify(payload));
+      const base = window.location.origin + window.location.pathname;
+      return `${base}?kartu=${encoded}`;
+    }
+
+    // ================= GENERATE (SISI PENGIRIM) =================
+    btnGenerate.addEventListener('click', async () => {
+      btnGenerate.textContent = '⏳ Membuat link...';
+      const link = await buildShareLink();
+      btnGenerate.textContent = '✨ Generate Kartu Ucapan & Link';
+
+      state.shareUrl = link;
+      shareLinkBox.classList.add('show');
+      shareLinkInput.value = link;
+
+      const waText = encodeURIComponent(
+        `Aku buatkan kartu ucapan spesial untukmu! Buka link ini ya: ${link}`
+      );
+      btnShareLinkWa.href = `https://wa.me/?text=${waText}`;
+
+      state.isRecipientMode = false;
+      state.slides = buildPreviewSlides();
+      resultSection.classList.add('show');
+      renderSlide(0);
+      setupMusic();
+      resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    btnCopyLink.addEventListener('click', async () => {
+      const link = shareLinkInput.value;
+      if (!link) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(link);
+          alert('✅ Link berhasil disalin! Kirim ke penerima.');
+        } else {
+          shareLinkInput.select();
+          document.execCommand('copy');
+          alert('✅ Link berhasil disalin!');
+        }
+      } catch (e) {
+        shareLinkInput.select();
+        prompt('Salin link ini:', link);
+      }
+    });
+
+    // ================= DOWNLOAD PNG =================
+    btnDownload.addEventListener('click', async () => {
+      if (!state.slides.length) return;
+      btnDownload.textContent = '⏳ Menyimpan...';
+      try {
+        const cursor = typewriterBox.querySelector('.cursor');
+        if (cursor) cursor.style.display = 'none';
+        const canvas = await html2canvas(slideCard, { scale: 2, backgroundColor: null, useCORS: true });
+        const link = document.createElement('a');
+        link.download = `kartu-ucapan-slide-${state.currentSlide + 1}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } catch (err) {
+        alert('Gagal menyimpan gambar: ' + err.message);
+      } finally {
+        btnDownload.textContent = '⬇️ Simpan Slide';
+      }
+    });
+
+    // ================= WHATSAPP BAWAH =================
+    function updateWaLink() {
+      const nomorRaw = (state.senderWa || nomorWaInput.value || '').replace(/\D/g, '');
+      const nomor = nomorRaw.startsWith('0') ? '62' + nomorRaw.slice(1) : nomorRaw;
+      const penerima = getPenerima();
+      let tambahan = '';
+      if (state.occasionType === 'ultah' && state.umur.trim()) {
+        tambahan = ` (Ulang Tahun ke-${state.umur.trim()})`;
+      }
+      const pesan = encodeURIComponent(
+        `Terima kasih kartu ucapannya! ${penerima}${tambahan} sudah membacanya 🎉💌`
+      );
+      if (nomor) {
+        btnWaShare.href = `https://wa.me/${nomor}?text=${pesan}`;
+        btnWaShare.textContent = '💬 Balas via WA';
+      } else {
+        btnWaShare.href = `https://wa.me/?text=${pesan}`;
+        btnWaShare.textContent = '💬 Share ke WA';
+      }
+    }
+    nomorWaInput.addEventListener('input', updateWaLink);
+
+    // ================= DETEKSI PENERIMA DARI LINK =================
+    function loadRecipientFromUrl() {
+      let encoded = '';
+      const hash = window.location.hash || '';
+      const search = window.location.search || '';
+
+      if (search.includes('kartu=')) {
+        encoded = new URLSearchParams(search).get('kartu');
+      } else if (hash.includes('kartu=')) {
+        encoded = hash.split('kartu=')[1].split('&')[0];
+      }
+      if (!encoded) return;
+
+      try {
+        const data = JSON.parse(fromBase64Url(encoded));
+        state.isRecipientMode = true;
+        state.shareUrl = window.location.href;
+        document.body.classList.add('recipient-mode');
+        recipientBanner.classList.add('show');
+
+        state.occasionType = data.t || 'ultah';
+        state.photoDataUrl = data.p || '';
+        state.audioDataUrl = data.m || '';
+        state.senderWa = data.w || '';
+        state.penerima = '';
+        state.umur = '';
+
+        applyTemplateUI(state.occasionType);
+        if (state.occasionType === 'custom') {
+          customOccasionTitle.value = data.ct || '';
+        }
+        ucapanUtamaInput.value = data.u || '';
+        nomorWaInput.value = data.w || '';
+        if (Array.isArray(data.h)) {
+          harapanInputs.forEach((inp, idx) => { inp.value = data.h[idx] || ''; });
+        }
+
+        if (state.audioDataUrl) {
+          bgmAudio.src = state.audioDataUrl;
+          musicTitle.textContent = '🎵 Lagu untukmu';
+          musicBar.classList.add('show');
+          btnMusicToggle.textContent = '▶ Putar';
+        }
+
+        state.slides = buildRecipientSlides();
+        resultSection.classList.add('show');
+        renderSlide(0);
+      } catch (err) {
+        console.error('Gagal memuat kartu dari link:', err);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', loadRecipientFromUrl);
+  </script>
+</body>
+</html>
